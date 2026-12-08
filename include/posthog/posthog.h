@@ -41,7 +41,7 @@
 #define POSTHOG_VERSION_MAJOR 1
 #define POSTHOG_VERSION_MINOR 7
 #define POSTHOG_VERSION_PATCH 10
-#define POSTHOG_VERSION "1.7.11"
+#define POSTHOG_VERSION "1.7.12"
 
 #include <string>
 #include <map>

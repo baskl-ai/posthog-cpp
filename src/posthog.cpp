@@ -86,6 +86,7 @@ public:
     };
 
     std::deque<QueuedItem> eventQueue;
+    int inFlight = 0;  ///< Items popped by the worker and still being sent (guarded by queueMutex)
     std::mutex queueMutex;
     std::condition_variable queueCondition;
     std::thread workerThread;
@@ -535,7 +536,8 @@ public:
         while (true) {
             {
                 std::lock_guard<std::mutex> lock(queueMutex);
-                if (eventQueue.empty()) break;
+                // An item the worker already took is not sent until its request returns.
+                if (eventQueue.empty() && inFlight == 0) break;
             }
 
             if (std::chrono::steady_clock::now() >= deadline) {
@@ -578,6 +580,7 @@ public:
 
                 req = eventQueue.front();
                 eventQueue.pop_front();
+                ++inFlight;
             }
 
             if (req.type == QueueType::Event) {
@@ -603,6 +606,11 @@ public:
                 q.headers = logReq.headers;
                 q.body = logReq.body;
                 sendRequest(q);
+            }
+
+            {
+                std::lock_guard<std::mutex> lock(queueMutex);
+                --inFlight;
             }
         }
 

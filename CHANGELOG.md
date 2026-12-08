@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.12] - 2026-12-08
+
+### Fixed
+- `flush()` now waits for the event the worker thread is still sending. It returned as soon as the queue was empty, so a program that flushed and then exited could drop its last event mid-request.
+
+### Tests
+- `flush_waits_for_send` (curl builds): a local server answers after 1 s and `flush()` must not return before it.
+
 ## [1.7.11] - 2026-10-24
 
 ### Fixed
