@@ -84,6 +84,11 @@ if(POSTHOG_USE_CURL AND (TARGET libcurl_static OR TARGET CURL::libcurl))
     add_test(NAME crash_report_http COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/test_crash_reports.py $<TARGET_FILE:crash_report_probe> http)
     set_tests_properties(crash_report_http PROPERTIES TIMEOUT 60)
+    add_executable(flush_probe flush_probe.cpp)
+    target_link_libraries(flush_probe PRIVATE posthog)
+    add_test(NAME flush_waits_for_send COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_flush.py $<TARGET_FILE:flush_probe>)
+    set_tests_properties(flush_waits_for_send PROPERTIES TIMEOUT 60)
 endif()
 add_test(NAME symbolize COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_symbolize.py)
 set_tests_properties(crash_frames crash_report_stability symbolize PROPERTIES TIMEOUT 60)
