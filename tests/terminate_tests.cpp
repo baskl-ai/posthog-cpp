@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
     if (argc != 4) return 2;
     const std::string mode = argv[1];
     const std::string scenario = argv[2];
-    PostHog::CrashHandler::install(argv[3]);
+    PostHog::CrashHandler::install(argv[3], true);
 
     if (mode == "verify") {
         auto report = PostHog::CrashHandler::loadPendingReport();
