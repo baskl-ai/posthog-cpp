@@ -143,12 +143,12 @@ still apply. Exception messages (including fault addresses), external frames,
 different builds and incomplete stacks can still affect grouping. This neither
 repairs historical issues nor changes which crashes the SDK attributes to a
 plugin; handler-only stacks remain an attribution limitation. Offsets are not
-resolved function names and do not enable native server-side symbolication
-(the separate work in PR #7).
+resolved function names.
 
 ### Native symbolication (macOS)
 
-On macOS, new crash reports carry the loaded module's Mach-O UUID and native
+Set `Config::nativeCrashSymbolication` to `true` to opt in. On macOS, new
+crash reports then carry the loaded module's Mach-O UUID and native
 instruction addresses. PostHog can resolve frames from that module after its
 matching dSYM is uploaded (`posthog-cli dsym upload`). The SDK change and symbol
 upload are both required. Rebuild and distribute plugins with the updated SDK;
