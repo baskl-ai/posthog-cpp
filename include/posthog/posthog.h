@@ -39,9 +39,9 @@
 #define POSTHOG_H
 
 #define POSTHOG_VERSION_MAJOR 1
-#define POSTHOG_VERSION_MINOR 7
-#define POSTHOG_VERSION_PATCH 10
-#define POSTHOG_VERSION "1.7.12"
+#define POSTHOG_VERSION_MINOR 8
+#define POSTHOG_VERSION_PATCH 6
+#define POSTHOG_VERSION "1.8.6"
 
 #include <string>
 #include <map>
@@ -77,6 +77,8 @@ struct Config {
     int logBatchSize = 10;               ///< Max log records per OTLP request
     size_t maxQueueSize = 1000;          ///< Max queued items before dropping low-severity logs
     bool enabled = true;                 ///< If false, all tracking calls become no-ops
+
+    bool nativeCrashSymbolication = false; ///< Opt in after publishing matching macOS dSYMs
 
     /**
      * @brief Build config from environment variables

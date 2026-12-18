@@ -504,15 +504,20 @@ public:
 
         json stacktrace;
         stacktrace["type"] = "raw";
-        stacktrace["frames"] = detail::crashFrames(report, config.appName);
-        // Preserve the original trace for offline symbolization. Normalized
-        // custom frames do not enable server-side native symbolication.
+        auto frameProperties = detail::crashFrameProperties(report, config.appName);
+        stacktrace["frames"] = std::move(frameProperties["frames"]);
         props["crash_stacktrace"] = report.stacktrace;
-
         exception["stacktrace"] = stacktrace;
         exceptionList.push_back(exception);
 
         props["$exception_list"] = exceptionList;
+
+        if (frameProperties.contains("$debug_images")) {
+            props["$debug_images"] = std::move(frameProperties["$debug_images"]);
+        }
+        if (frameProperties.contains("crash_instruction_addr")) {
+            props["crash_instruction_addr"] = std::move(frameProperties["crash_instruction_addr"]);
+        }
         j["properties"] = props;
 
         QueuedItem req;
@@ -813,7 +818,7 @@ void Client::installCrashHandler(const std::string& crashDir) {
         ? CrashHandler::getDefaultCrashDir(m_impl->config.appName)
         : crashDir;
 
-    if (!CrashHandler::install(dir)) {
+    if (!CrashHandler::install(dir, m_impl->config.nativeCrashSymbolication)) {
         std::cerr << "[PostHog] Failed to install crash handler" << std::endl;
         return;
     }
@@ -823,6 +828,10 @@ void Client::installCrashHandler(const std::string& crashDir) {
     // Check for pending crash report
     auto report = CrashHandler::loadPendingReport();
     if (report.has_value()) {
+        if (!m_impl->config.nativeCrashSymbolication) {
+            report->debugId.clear();
+            report->instructionAddress.clear();
+        }
         // Filter out crashes that don't involve our module
         // This prevents reporting crashes from other plugins or host app
         if (CrashHandler::hasAddressesFromOurModule(*report)) {

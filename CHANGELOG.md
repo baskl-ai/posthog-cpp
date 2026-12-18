@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.8.6] - 2026-12-10
+
+- Add opt-in macOS native crash symbolication. Capture the interrupted instruction, persist the loaded image UUID and range, and emit matching native frames for on-device reports after restart. Existing custom frame grouping and foreign terminate filtering remain in place.
+
 ## [1.7.12] - 2026-12-08
 
 ### Fixed
